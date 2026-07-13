@@ -1,0 +1,14 @@
+{
+    "categories": {
+        "correctness": "error",
+        "suspicious": "warn",
+        "pedantic": "off",
+        "style": "off",
+        "restriction": "off"
+    },
+    "ignorePatterns": ["dist/", "web-dist/", "node_modules/", "patches/"],
+    "rules": {
+        "no-unused-vars": "error",
+        "no-console": "off"
+    }
+}

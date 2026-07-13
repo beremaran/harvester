@@ -1,0 +1,12 @@
+# Prettier owns code style only. Prose, YAML, CSS, HTML, and lockfiles keep
+# their hand-authored formatting; code files are covered by format:check.
+package-lock.json
+*.md
+*.yml
+*.yaml
+*.css
+*.html
+dist/
+web-dist/
+node_modules/
+patches/

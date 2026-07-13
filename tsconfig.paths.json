@@ -1,0 +1,10 @@
+{
+    "compilerOptions": {
+        "paths": {
+            "@/*": ["./web/src/*"],
+            "@domain/bot-checks.js": ["./src/bot-check/bot-checks.ts"],
+            "@domain/rendering.js": ["./src/render/rendering.ts"],
+            "@domain/scraper-handoff.js": ["./src/render/scraper-handoff.ts"]
+        }
+    }
+}
