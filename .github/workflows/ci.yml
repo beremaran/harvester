@@ -1,0 +1,85 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The renderer drives an installed Google Chrome, never a downloaded build.
+  PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+
+jobs:
+  test:
+    name: Typecheck, test, build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Install Google Chrome
+        run: npx playwright install --with-deps chrome
+      - name: Lint
+        run: npm run lint
+
+      - name: Check formatting
+        run: npm run format:check
+
+      - name: Typecheck server and playground
+        run: npm run check
+      - name: Run test suite
+        run: npm test
+      - name: Build server and playground
+        run: npm run build
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build image
+        run: docker build -t harvester:ci .
+        env:
+          # The Dockerfile pins its build stage to BUILDPLATFORM.
+          DOCKER_BUILDKIT: "1"
+      - name: Remove stale container
+        run: docker rm --force harvester-ci || true
+      # No host port publish: the health check runs inside the container via
+      # docker exec, and a fixed -p 8082:8082 collides with whatever else on
+      # the shared runner host already holds that port.
+      - name: Start container
+        run: |
+          docker run --detach --name harvester-ci \
+            --init --shm-size=1gb harvester:ci
+      - name: Wait for health
+        run: |
+          for _ in $(seq 1 30); do
+            if docker exec harvester-ci curl -fsS http://127.0.0.1:8082/health; then
+              echo
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "service did not become healthy" >&2
+          docker logs harvester-ci >&2
+          exit 1
+      - name: Stop container
+        if: always()
+        run: docker rm --force harvester-ci
