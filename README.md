@@ -239,13 +239,18 @@ type-only domain boundary shared with the server.
 
 ## Scope
 
-Harvester renders pages you point it at and tells you what happened. It is a
-research and reproduction tool: use it to understand a defence, to check your
-own integration, or to reproduce a browser request you already made.
+Harvester is a building block for bot and AI automation that needs a real
+browser. It loads a page in Chrome, works through whatever bot defence is in
+the way, and returns the session that Chrome established — cookies, headers,
+and a TLS profile — so an automated client can fetch the same page again
+without one. Those cookies are the ones its own browser session picked up while
+working through the challenge; Harvester does not collect anything from other
+people's sessions.
 
-Run it on a network you control. Set `API_KEY` and `ALLOWED_HOSTS` before
-exposing the port, and do not point it at targets you do not have permission
-to test.
+It suits the jobs that need a real browser: automated testing, monitoring, and
+reproducing a request you already made. Run it on a network you control, set
+`API_KEY` and `ALLOWED_HOSTS` before the port is reachable, and point it only
+at targets you are authorised to test.
 
 ## Licence
 
