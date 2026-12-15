@@ -9,4 +9,3 @@ package-lock.json
 dist/
 web-dist/
 node_modules/
-patches/

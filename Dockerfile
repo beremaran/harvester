@@ -7,7 +7,6 @@ ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 WORKDIR /app
 
 COPY package.json package-lock.json ./
-COPY patches ./patches
 RUN npm ci
 
 COPY tsconfig.json tsconfig.paths.json ./
@@ -63,7 +62,6 @@ RUN apt-get update \
     && /usr/local/bin/harvester-browser --version
 
 COPY package.json package-lock.json ./
-COPY patches ./patches
 RUN npm ci --include=dev && npm prune --omit=dev && npm cache clean --force
 
 COPY --from=build /app/dist ./dist
